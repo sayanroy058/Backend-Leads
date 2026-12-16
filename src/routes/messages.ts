@@ -4,7 +4,8 @@ import type { Client, InStatement } from "@libsql/client";
 import { getDb } from "../db";
 import { authenticate } from "../middleware/auth";
 import { sendMessage, type MailerConfig } from "../lib/mailer";
-import { syncUserInbox } from "../lib/email-sync";
+// Inbox sync disabled — inbox is not needed, only outbox (outbound email).
+// import { syncUserInbox } from "../lib/email-sync";
 import { insertEvent } from "../lib/events";
 import { computeLeadScore } from "./leads";
 import { sendText, sendMedia, whatsappConfig } from "../lib/whatsapp";
@@ -238,23 +239,24 @@ router.post("/emails/send", async (c) => {
 });
 
 // Pull the latest inbound mail from this user's own Gmail inbox into email_messages.
-router.post("/emails/sync", async (c) => {
-  const user = await authenticate(c);
-  if (!user) return c.json({ error: "Unauthorized" }, 401);
-  const db = await getDb();
-  let mailCfg: MailerConfig;
-  try {
-    mailCfg = await userMailerConfig(db, user.id);
-  } catch (e) {
-    return c.json({ error: (e as Error).message }, 400);
-  }
-  try {
-    const result = await syncUserInbox(db, user.id, mailCfg);
-    return c.json(result);
-  } catch (e) {
-    return c.json({ error: (e as Error).message }, 502);
-  }
-});
+// Inbox sync disabled — inbox is not needed, only outbox (outbound email).
+// router.post("/emails/sync", async (c) => {
+//   const user = await authenticate(c);
+//   if (!user) return c.json({ error: "Unauthorized" }, 401);
+//   const db = await getDb();
+//   let mailCfg: MailerConfig;
+//   try {
+//     mailCfg = await userMailerConfig(db, user.id);
+//   } catch (e) {
+//     return c.json({ error: (e as Error).message }, 400);
+//   }
+//   try {
+//     const result = await syncUserInbox(db, user.id, mailCfg);
+//     return c.json(result);
+//   } catch (e) {
+//     return c.json({ error: (e as Error).message }, 502);
+//   }
+// });
 
 // ---- WhatsApp ----
 router.get("/whatsapps", async (c) => {
